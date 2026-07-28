@@ -1,26 +1,40 @@
 import React from 'react';
-import { Search, ShoppingCart } from 'lucide-react';
+import { Search, ShoppingCart, Store } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useShop } from '../context/ShopContext';
 
 interface HeaderProps {
-  cartItemCount: number;
+  cartCount: number;
+  searchTerm: string;
+  onSearchChange: (term: string) => void;
   onCartClick: () => void;
-  searchQuery: string;
-  onSearchChange: (query: string) => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({
-  cartItemCount,
-  onCartClick,
-  searchQuery,
-  onSearchChange
-}) => {
+export function Header({ cartCount, searchTerm, onSearchChange, onCartClick }: HeaderProps) {
+  const { isAuthenticated } = useAuth();
+  const { userShops } = useShop();
+
+  const handleAdminClick = () => {
+    window.history.pushState({}, '', '/admin');
+    window.location.reload();
+  };
+
+  const handleShopsClick = () => {
+    window.location.href = '/shops';
+  };
+
+  const handleMyShopsClick = () => {
+    window.location.href = '/shopadmin';
+  };
+
   return (
-    <header className="bg-white shadow-md border-b border-gray-200">
+    <header className="bg-white shadow-sm border-b">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo/Title */}
-          <div className="flex items-center">
-            <h1 className="text-2xl font-bold text-gray-900">FiveM Shop</h1>
+          {/* Logo */}
+          <div className="flex items-center space-x-2">
+            <Store className="h-8 w-8 text-red-600" />
+            <h1 className="text-xl font-bold text-gray-900">FiveM Store</h1>
           </div>
 
           {/* Search Bar */}
@@ -31,24 +45,48 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <input
                 type="text"
-                placeholder="Search products..."
-                value={searchQuery}
+                value={searchTerm}
                 onChange={(e) => onSearchChange(e.target.value)}
-                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-red-500 focus:border-red-500"
+                placeholder="Search products..."
+                className="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-red-500 focus:border-red-500"
               />
             </div>
           </div>
 
           {/* Cart Button */}
-          <div className="flex items-center">
+          <div className="flex items-center space-x-4">
+            {isAuthenticated && (
+              <div className="flex items-center space-x-4">
+                <button
+                  onClick={handleShopsClick}
+                  className="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
+                >
+                  Shops
+                </button>
+                {userShops.length > 0 && (
+                  <button
+                    onClick={handleMyShopsClick}
+                    className="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
+                  >
+                    My Shops
+                  </button>
+                )}
+                <button
+                  onClick={handleAdminClick}
+                  className="text-gray-600 hover:text-gray-900 transition-colors text-sm font-medium"
+                >
+                  Admin
+                </button>
+              </div>
+            )}
             <button
               onClick={onCartClick}
-              className="relative p-2 text-gray-600 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 rounded-lg"
+              className="relative p-2 text-gray-600 hover:text-gray-900 transition-colors"
             >
               <ShoppingCart className="h-6 w-6" />
-              {cartItemCount > 0 && (
-                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                  {cartItemCount > 99 ? '99+' : cartItemCount}
+              {cartCount > 0 && (
+                <span className="absolute -top-1 -right-1 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center font-medium">
+                  {cartCount}
                 </span>
               )}
             </button>
