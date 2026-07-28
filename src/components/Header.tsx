@@ -95,4 +95,4 @@ export function Header({ cartCount, searchTerm, onSearchChange, onCartClick }: H
       </div>
     </header>
   );
-}
+};
